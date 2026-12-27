@@ -1,0 +1,78 @@
+name: specfork
+description: Surface the 3–5 missing edge-case decisions for any task or issue using your repo's stack and schema (zero API keys required).
+author: specfork contributors
+
+branding:
+  icon: git-branch
+  color: purple
+
+inputs:
+  task:
+    description: Task description, path to a markdown ticket, or GitHub issue number (e.g. "#42").
+    required: true
+  offline:
+    description: Force zero-API-key offline fork engine.
+    required: false
+    default: "true"
+  provider:
+    description: Fork engine provider (auto, openai, anthropic, gemini, ollama).
+    required: false
+    default: "auto"
+  model:
+    description: Optional model override for BYOK LLM mode.
+    required: false
+    default: ""
+  format:
+    description: Output format (json or markdown).
+    required: false
+    default: "markdown"
+  working-directory:
+    description: Directory of the repository to fingerprint.
+    required: false
+    default: "."
+
+outputs:
+  result:
+    description: Generated forks (JSON or Markdown contract).
+  archetype:
+    description: Detected domain archetype when offline engine is used.
+
+runs:
+  using: composite
+  steps:
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: "20"
+
+    - name: Run specfork
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        INPUT_TASK: ${{ inputs.task }}
+        INPUT_OFFLINE: ${{ inputs.offline }}
+        INPUT_PROVIDER: ${{ inputs.provider }}
+        INPUT_MODEL: ${{ inputs.model }}
+        INPUT_FORMAT: ${{ inputs.format }}
+      run: |
+        ARGS=("$INPUT_TASK" --non-interactive --no-save)
+        if [ "$INPUT_OFFLINE" = "true" ]; then
+          ARGS+=(--offline)
+        elif [ -n "$INPUT_PROVIDER" ]; then
+          ARGS+=(--provider "$INPUT_PROVIDER")
+        fi
+        if [ -n "$INPUT_MODEL" ]; then
+          ARGS+=(--model "$INPUT_MODEL")
+        fi
+        if [ "$INPUT_FORMAT" = "json" ]; then
+          ARGS+=(--json)
+        else
+          ARGS+=(--accept-recommended --stdout)
+        fi
+        OUTPUT="$(npx --yes specfork@0.1.0 "${ARGS[@]}")"
+        {
+          echo "result<<SPECFORK_EOF"
+          echo "$OUTPUT"
+          echo "SPECFORK_EOF"
+        } >> "$GITHUB_OUTPUT"
+        echo "$OUTPUT"

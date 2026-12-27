@@ -1,0 +1,16 @@
+CREATE TABLE IF NOT EXISTS tenants (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL
+);
+
+CREATE TABLE users (
+  id TEXT PRIMARY KEY,
+  tenant_id TEXT NOT NULL,
+  email TEXT NOT NULL UNIQUE
+);
+
+CREATE TABLE invoices (
+  id TEXT PRIMARY KEY,
+  tenant_id TEXT NOT NULL,
+  amount_cents INTEGER NOT NULL
+);

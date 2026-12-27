@@ -1,0 +1,51 @@
+{
+  "name": "specfork",
+  "version": "0.1.0",
+  "description": "Reads your repo schema and asks ONLY the 4 missing edge-case decisions before you (or your AI agent) write a single line of code. Zero API keys required. CLI + MCP.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "specfork": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "action.yml"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "dev": "tsup --watch"
+  },
+  "keywords": [
+    "ai-agents",
+    "mcp",
+    "spec-driven-development",
+    "developer-tools",
+    "cli",
+    "claude-code",
+    "cursor",
+    "vibe-coding",
+    "productivity",
+    "typescript"
+  ],
+  "dependencies": {
+    "@clack/prompts": "^0.11.0",
+    "@modelcontextprotocol/sdk": "^1.12.0",
+    "commander": "^13.1.0",
+    "picocolors": "^1.1.1",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.0",
+    "tsup": "^8.4.0",
+    "typescript": "^5.7.3",
+    "vitest": "^3.0.7"
+  }
+}
